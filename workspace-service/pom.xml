@@ -14,7 +14,7 @@
     <groupId>com.flowboard</groupId>
     <artifactId>workspace-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <n>workspace-service</n>
+    <name>workspace-service</name>
     <description>FlowBoard - Workspace Service</description>
 
     <properties>
