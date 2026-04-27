@@ -1,0 +1,57 @@
+<section class="page">
+  <app-spinner *ngIf="loading"></app-spinner>
+  <ng-container *ngIf="!loading && workspace">
+    <header class="page-header">
+      <div>
+        <h1>{{ workspace.name }}</h1>
+        <p>{{ workspace.description || 'Workspace boards and collaborators.' }}</p>
+      </div>
+      <div class="actions">
+        <button class="secondary" type="button" (click)="inviteModal = true">Invite Member</button>
+        <button class="primary" type="button" (click)="boardModal = true">Create Board</button>
+        <button class="danger" type="button" (click)="deleteWorkspace()">Delete</button>
+      </div>
+    </header>
+
+    <section class="members">
+      <article *ngFor="let member of members">
+        <span class="avatar">{{ (member.fullName || member.email || 'U').charAt(0) }}</span>
+        <div><strong>{{ member.fullName || member.email || member.userId }}</strong><small>{{ member.role }}</small></div>
+      </article>
+    </section>
+
+    <h2>Boards</h2>
+    <div class="boards">
+      <a *ngFor="let board of boards" class="board-card" [routerLink]="['/board', board.boardId]" [style.background]="board.background || '#0052cc'">
+        <span>{{ board.visibility }}</span>
+        <h3>{{ board.name }}</h3>
+        <p>{{ board.description }}</p>
+      </a>
+    </div>
+  </ng-container>
+</section>
+
+<div class="modal-backdrop" *ngIf="boardModal" (click)="boardModal = false">
+  <section class="modal" (click)="$event.stopPropagation()">
+    <h2>Create board</h2>
+    <form [formGroup]="boardForm" (ngSubmit)="createBoard()">
+      <label>Name</label><input formControlName="name">
+      <label>Description</label><textarea formControlName="description"></textarea>
+      <label>Background</label><input type="color" formControlName="background">
+      <label>Visibility</label><select formControlName="visibility"><option value="PRIVATE">Private</option><option value="PUBLIC">Public</option></select>
+      <div class="modal-actions"><button type="button" (click)="boardModal = false">Cancel</button><button class="primary" type="submit">Create</button></div>
+    </form>
+  </section>
+</div>
+
+<div class="modal-backdrop" *ngIf="inviteModal" (click)="inviteModal = false">
+  <section class="modal" (click)="$event.stopPropagation()">
+    <h2>Invite member</h2>
+    <form [formGroup]="inviteForm" (ngSubmit)="invite()">
+      <label>Search user</label><input formControlName="query" (input)="searchUsers()">
+      <label>User</label><select formControlName="userId"><option [ngValue]="0">Choose user</option><option *ngFor="let user of users" [ngValue]="user.userId">{{ user.fullName }} - {{ user.email }}</option></select>
+      <label>Role</label><select formControlName="role"><option value="MEMBER">Member</option><option value="ADMIN">Admin</option></select>
+      <div class="modal-actions"><button type="button" (click)="inviteModal = false">Cancel</button><button class="primary" type="submit">Invite</button></div>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,98 @@
+<section class="detail-backdrop">
+  <app-spinner *ngIf="loading"></app-spinner>
+  <article class="detail" *ngIf="!loading && card">
+    <header>
+      <input [formControl]="form.controls.title" (blur)="saveDetails()">
+      <button type="button" (click)="close()">Close</button>
+    </header>
+
+    <div class="content">
+      <main>
+        <form [formGroup]="form" class="details-form">
+          <label>Description</label>
+          <textarea formControlName="description" (blur)="saveDetails()"></textarea>
+          <div class="two">
+            <label>Start Date<input type="date" formControlName="startDate" (change)="saveDetails()"></label>
+            <label>Due Date<input type="date" formControlName="dueDate" (change)="saveDetails()"></label>
+          </div>
+          <label>Cover Color<input type="color" formControlName="coverColor" (change)="saveDetails()"></label>
+          <label>Assignee
+            <select formControlName="assigneeId" (change)="assign()">
+              <option [ngValue]="null">Unassigned</option>
+              <option *ngFor="let member of members" [ngValue]="member.userId">{{ member.fullName || member.email || member.userId }}</option>
+            </select>
+          </label>
+        </form>
+
+        <section>
+          <h3>Labels</h3>
+          <button class="label" *ngFor="let label of labels" type="button" [style.background]="label.color" [class.active]="hasLabel(label)" (click)="toggleLabel(label)">
+            {{ label.name }}
+          </button>
+        </section>
+
+        <section>
+          <h3>Checklists</h3>
+          <article class="checklist" *ngFor="let checklist of checklists">
+            <header><strong>{{ checklist.title }}</strong><button type="button" (click)="deleteChecklist(checklist)">Delete</button></header>
+            <div class="progress"><span [style.width.%]="progress(checklist)"></span></div>
+            <label class="item" *ngFor="let item of checklist.items">
+              <input type="checkbox" [checked]="item.isCompleted" (change)="toggleItem(item.itemId, checklist)">
+              <span>{{ item.text }}</span>
+            </label>
+            <div class="inline"><input [(ngModel)]="itemText" [ngModelOptions]="{standalone: true}" placeholder="Add item"><button type="button" (click)="addItem(checklist)">Add</button></div>
+          </article>
+          <form [formGroup]="checklistForm" (ngSubmit)="addChecklist()" class="inline"><input formControlName="title" placeholder="New checklist"><button type="submit">Add Checklist</button></form>
+        </section>
+
+        <section>
+          <h3>Attachments</h3>
+          <article class="attachment" *ngFor="let attachment of attachments">
+            <a [href]="attachment.fileUrl" target="_blank" rel="noreferrer">{{ attachment.fileName }}</a>
+            <span>{{ attachment.fileType }} - {{ attachment.sizeKb }} KB</span>
+            <button type="button" (click)="deleteAttachment(attachment.attachmentId)">Delete</button>
+          </article>
+          <form [formGroup]="attachmentForm" (ngSubmit)="addAttachment()" class="attachment-form">
+            <input formControlName="fileName" placeholder="File name">
+            <input formControlName="fileUrl" placeholder="URL">
+            <input formControlName="fileType" placeholder="Type">
+            <input type="number" formControlName="sizeKb" placeholder="Size KB">
+            <button type="submit">Add Attachment</button>
+          </form>
+        </section>
+
+        <section>
+          <h3>Comments</h3>
+          <form [formGroup]="commentForm" (ngSubmit)="addComment()" class="comment-box">
+            <textarea formControlName="content" placeholder="Write a comment"></textarea>
+            <button type="submit">Comment</button>
+          </form>
+          <article class="comment" *ngFor="let comment of comments">
+            <strong>{{ comment.authorName || ('User ' + comment.authorId) }}</strong>
+            <time>{{ comment.createdAt | date:'short' }}</time>
+            <textarea *ngIf="comment.editing" [(ngModel)]="comment.content" [ngModelOptions]="{standalone: true}"></textarea>
+            <p *ngIf="!comment.editing">{{ comment.content }}</p>
+            <div class="inline-actions">
+              <button type="button" (click)="comment.replying = !comment.replying">Reply</button>
+              <button type="button" (click)="comment.editing = !comment.editing">Edit</button>
+              <button type="button" (click)="deleteComment(comment)">Delete</button>
+              <button *ngIf="comment.editing" type="button" (click)="updateComment(comment, comment.content)">Save</button>
+            </div>
+            <div class="inline" *ngIf="comment.replying"><input #replyText placeholder="Reply"><button type="button" (click)="reply(comment, replyText.value)">Send</button></div>
+            <p class="reply" *ngFor="let reply of comment.replies">{{ reply.content }}</p>
+          </article>
+        </section>
+      </main>
+
+      <aside>
+        <h3>Priority</h3>
+        <button *ngFor="let priority of priorities" type="button" [class.active]="card.priority === priority" (click)="setPriority(priority)">{{ priority }}</button>
+        <h3>Status</h3>
+        <button *ngFor="let status of statuses" type="button" [class.active]="card.status === status" (click)="setStatus(status)">{{ status }}</button>
+        <h3>Actions</h3>
+        <button type="button" (click)="archive()">Archive Card</button>
+        <button class="danger" type="button" (click)="remove()">Delete Card</button>
+      </aside>
+    </div>
+  </article>
+</section>

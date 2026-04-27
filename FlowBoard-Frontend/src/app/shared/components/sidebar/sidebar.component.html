@@ -1,0 +1,9 @@
+<aside class="sidebar" [class.collapsed]="collapsed">
+  <button class="collapse" type="button" (click)="collapsed = !collapsed">{{ collapsed ? '>' : '<' }}</button>
+  <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+  <h3>Workspaces</h3>
+  <a *ngFor="let workspace of workspaces" [routerLink]="['/workspace', workspace.workspaceId]" routerLinkActive="active">
+    <span class="dot"></span>
+    <span>{{ workspace.name }}</span>
+  </a>
+</aside>

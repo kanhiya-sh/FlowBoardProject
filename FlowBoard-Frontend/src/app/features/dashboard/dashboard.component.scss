@@ -1,0 +1,28 @@
+@use '../../shared/page-styles';
+
+.grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.workspace-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(9, 30, 66, 0.08);
+  color: var(--text-primary);
+  min-height: 170px;
+  padding: 18px;
+  text-decoration: none;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.workspace-card:hover {
+  box-shadow: 0 16px 34px rgba(9, 30, 66, 0.16);
+  transform: translateY(-3px);
+}
+
+.workspace-card h2 { margin: 24px 0 8px; }
+.workspace-card p { color: var(--text-muted); min-height: 42px; }
+.workspace-card footer { color: var(--text-muted); font-weight: 800; }

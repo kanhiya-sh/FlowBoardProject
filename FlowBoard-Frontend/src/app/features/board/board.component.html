@@ -1,0 +1,60 @@
+<section class="board-page" [style.background]="board?.background || '#f4f5f7'">
+  <app-spinner *ngIf="loading" label="Loading board"></app-spinner>
+  <ng-container *ngIf="!loading && board">
+    <header class="board-header">
+      <div>
+        <h1>{{ board.name }}</h1>
+        <p>{{ board.description || 'Kanban workspace' }}</p>
+      </div>
+      <button class="secondary" type="button">Settings</button>
+    </header>
+
+    <div class="lists" cdkDropList cdkDropListOrientation="horizontal" [cdkDropListData]="lists" (cdkDropListDropped)="onListDrop($event)">
+      <article class="list" *ngFor="let list of lists" cdkDrag>
+        <header>
+          <input *ngIf="list.editing" #nameInput [value]="list.name" (blur)="saveListName(list, nameInput.value)" (keyup.enter)="saveListName(list, nameInput.value)">
+          <h2 *ngIf="!list.editing" (click)="list.editing = true">{{ list.name }}</h2>
+          <span>{{ list.cards?.length || 0 }}</span>
+          <details>
+            <summary>...</summary>
+            <button type="button" (click)="list.editing = true">Rename</button>
+            <button type="button" (click)="archiveList(list)">Archive</button>
+            <button type="button" (click)="deleteList(list)">Delete</button>
+          </details>
+        </header>
+
+        <div class="cards"
+             cdkDropList
+             [id]="'list-' + list.listId"
+             [cdkDropListData]="list.cards || []"
+             [cdkDropListConnectedTo]="getDropListIds()"
+             (cdkDropListDropped)="onCardDrop($event, list)">
+          <button class="card" *ngFor="let card of list.cards" cdkDrag [cdkDragData]="card" type="button" (click)="openCard(card)" [style.background]="card.coverColor || '#fff'" [class.overdue]="isOverdue(card)">
+            <strong>{{ card.title }}</strong>
+            <span class="priority" [class]="card.priority">{{ card.priority }}</span>
+            <time *ngIf="card.dueDate">{{ card.dueDate | date:'mediumDate' }}</time>
+            <div class="meta">
+              <span *ngIf="card.assigneeId" class="mini-avatar">{{ card.assigneeId }}</span>
+              <span *ngIf="card.commentCount">C {{ card.commentCount }}</span>
+              <span *ngIf="card.checklistProgress">{{ card.checklistProgress.completed }}/{{ card.checklistProgress.total }}</span>
+            </div>
+          </button>
+        </div>
+
+        <form [formGroup]="ensureCardForm(list.listId)" (ngSubmit)="createCard(list)" class="add-card">
+          <input formControlName="title" placeholder="Add a card">
+          <button type="submit">Add</button>
+        </form>
+      </article>
+
+      <article class="add-list" cdkDragDisabled>
+        <button *ngIf="!addListOpen" type="button" (click)="addListOpen = true">Add List</button>
+        <form *ngIf="addListOpen" [formGroup]="listForm" (ngSubmit)="createList()">
+          <input formControlName="name" placeholder="List name">
+          <input type="color" formControlName="color">
+          <div><button type="submit">Add</button><button type="button" (click)="addListOpen = false">Cancel</button></div>
+        </form>
+      </article>
+    </div>
+  </ng-container>
+</section>

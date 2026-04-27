@@ -1,0 +1,50 @@
+<nav class="navbar">
+  <a class="brand" routerLink="/dashboard">FlowBoard</a>
+
+  <div class="search-wrap">
+    <input [formControl]="search" placeholder="Search users" type="search" aria-label="Search users">
+    <div class="search-results" *ngIf="results.length">
+      <button *ngFor="let user of results" type="button">
+        <span class="avatar sm">{{ user.fullName.charAt(0) }}</span>
+        <span>{{ user.fullName }}</span>
+        <small>{{ user.email }}</small>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav-actions">
+    <div class="notification-wrap">
+      <button class="icon-btn" type="button" (click)="openNotifications()" aria-label="Notifications">
+        <span class="bell">!</span>
+        <span class="badge" *ngIf="unreadCount">{{ unreadCount }}</span>
+      </button>
+      <section class="panel notifications" *ngIf="showNotifications">
+        <header>
+          <strong>Notifications</strong>
+          <button type="button" (click)="markAllRead()">Mark all read</button>
+        </header>
+        <p class="empty" *ngIf="!notifications.length">No notifications yet.</p>
+        <article *ngFor="let item of notifications" [class.unread]="!item.isRead">
+          <div class="type">{{ item.type.slice(0, 1) }}</div>
+          <div>
+            <h4>{{ item.title || item.type }}</h4>
+            <p>{{ item.message }}</p>
+            <time>{{ item.createdAt | date:'short' }}</time>
+          </div>
+          <button *ngIf="!item.isRead" type="button" (click)="markRead(item)">Read</button>
+        </article>
+      </section>
+    </div>
+
+    <div class="user-wrap" *ngIf="currentUser">
+      <button class="user-button" type="button" (click)="showUserMenu = !showUserMenu">
+        <span class="avatar">{{ currentUser.fullName.charAt(0) }}</span>
+        <span>{{ currentUser.fullName }}</span>
+      </button>
+      <div class="panel menu" *ngIf="showUserMenu">
+        <button type="button" (click)="goProfile()">Profile</button>
+        <button type="button" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>
