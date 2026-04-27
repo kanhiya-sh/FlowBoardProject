@@ -1,9 +1,22 @@
 <aside class="sidebar" [class.collapsed]="collapsed">
-  <button class="collapse" type="button" (click)="collapsed = !collapsed">{{ collapsed ? '>' : '<' }}</button>
-  <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
-  <h3>Workspaces</h3>
-  <a *ngFor="let workspace of workspaces" [routerLink]="['/workspace', workspace.workspaceId]" routerLinkActive="active">
-    <span class="dot"></span>
-    <span>{{ workspace.name }}</span>
+  <button class="collapse-btn" type="button" (click)="collapsed = !collapsed" [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polyline *ngIf="!collapsed" points="15 18 9 12 15 6"/>
+      <polyline *ngIf="collapsed" points="9 18 15 12 9 6"/>
+    </svg>
+  </button>
+  <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Dashboard</span>
   </a>
+  <div class="section-label">
+    <span>Workspaces</span>
+  </div>
+  <a *ngFor="let workspace of workspaces" [routerLink]="['/workspace', workspace.workspaceId]" routerLinkActive="active" class="nav-link workspace-link">
+    <span class="ws-dot" [style.background]="'hsl(' + (workspace.workspaceId * 47 % 360) + ', 65%, 55%)'"></span>
+    <span class="ws-name">{{ workspace.name }}</span>
+  </a>
+  <div class="sidebar-empty" *ngIf="!workspaces.length && !collapsed">
+    <span>No workspaces yet</span>
+  </div>
 </aside>

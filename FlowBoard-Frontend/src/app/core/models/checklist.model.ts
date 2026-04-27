@@ -6,6 +6,7 @@ export interface Checklist {
   title: string;
   position: number;
   items: ChecklistItem[];
+  _newItem?: string;
 }
 
 export interface ChecklistProgress {

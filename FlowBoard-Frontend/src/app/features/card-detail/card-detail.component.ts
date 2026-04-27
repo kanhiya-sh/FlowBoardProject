@@ -52,7 +52,6 @@ export class CardDetailComponent implements OnInit, OnDestroy {
     fileType: ['', Validators.required],
     sizeKb: [0, Validators.required]
   });
-  itemText = '';
   private boardId = 0;
   private cardId = 0;
   private destroy$ = new Subject<void>();
@@ -158,12 +157,12 @@ export class CardDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-  addItem(checklist: Checklist): void {
-    const text = this.itemText.trim();
+  addItemToChecklist(checklist: Checklist): void {
+    const text = (checklist._newItem || '').trim();
     if (!text) return;
     this.checklistApi.addItem({ checklistId: checklist.checklistId, text }).subscribe(item => {
       checklist.items = [...(checklist.items || []), item];
-      this.itemText = '';
+      checklist._newItem = '';
     });
   }
 

@@ -2,27 +2,80 @@
 
 .grid {
   display: grid;
-  gap: 18px;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 
 .workspace-card {
+  animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(9, 30, 66, 0.08);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
   color: var(--text-primary);
-  min-height: 170px;
-  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  min-height: 180px;
+  padding: 22px;
   text-decoration: none;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.workspace-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), #6554c0);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
 }
 
 .workspace-card:hover {
-  box-shadow: 0 16px 34px rgba(9, 30, 66, 0.16);
-  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+  border-color: transparent;
 }
 
-.workspace-card h2 { margin: 24px 0 8px; }
-.workspace-card p { color: var(--text-muted); min-height: 42px; }
-.workspace-card footer { color: var(--text-muted); font-weight: 800; }
+.workspace-card:hover::before { opacity: 1; }
+
+.workspace-card .badge {
+  align-self: flex-start;
+}
+
+.workspace-card h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 16px 0 8px;
+}
+
+.workspace-card p {
+  color: var(--text-muted);
+  font-size: 13px;
+  flex: 1;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.workspace-card footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 16px;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@for $i from 1 through 12 {
+  .workspace-card:nth-child(#{$i}) {
+    animation-delay: #{$i * 0.04}s;
+  }
+}

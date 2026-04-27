@@ -2,16 +2,35 @@
 
 .profile-grid {
   display: grid;
-  gap: 18px;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
 }
 
 .panel {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 8px 22px rgba(9,30,66,0.08);
-  padding: 18px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  transition: box-shadow var(--transition-fast);
 }
 
-.panel h2 { margin-top: 0; }
+.panel:hover { box-shadow: var(--shadow-md); }
+
+.panel h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel form {
+  display: grid;
+  gap: 14px;
+}
+
+.panel .primary {
+  margin-top: 8px;
+  justify-self: start;
+}

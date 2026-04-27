@@ -17,6 +17,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
   constructor(private workspaceService: WorkspaceService) {}
 
   ngOnInit(): void {
+    this.load();
+    this.workspaceService.refresh$.pipe(takeUntil(this.destroy$)).subscribe(() => this.load());
+  }
+
+  private load(): void {
     this.workspaceService.getMyWorkspaces().pipe(takeUntil(this.destroy$)).subscribe({
       next: items => (this.workspaces = items),
       error: () => (this.workspaces = [])

@@ -10,4 +10,5 @@ export interface TaskList {
   createdAt?: string;
   cards?: Card[];
   editing?: boolean;
+  _menuOpen?: boolean;
 }

@@ -1,26 +1,38 @@
-<section class="board-page" [style.background]="board?.background || '#f4f5f7'">
+<section class="board-page" [style.background]="board?.background || '#0052cc'">
   <app-spinner *ngIf="loading" label="Loading board"></app-spinner>
   <ng-container *ngIf="!loading && board">
     <header class="board-header">
-      <div>
+      <div class="board-info">
         <h1>{{ board.name }}</h1>
-        <p>{{ board.description || 'Kanban workspace' }}</p>
+        <p *ngIf="board.description">{{ board.description }}</p>
       </div>
-      <button class="secondary" type="button">Settings</button>
+      <div class="board-actions">
+        <button class="glass-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+      </div>
     </header>
 
     <div class="lists" cdkDropList cdkDropListOrientation="horizontal" [cdkDropListData]="lists" (cdkDropListDropped)="onListDrop($event)">
       <article class="list" *ngFor="let list of lists" cdkDrag>
+        <div class="list-drag-handle" cdkDragHandle>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="8" cy="6" r="1.5"/><circle cx="16" cy="6" r="1.5"/><circle cx="8" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/></svg>
+        </div>
         <header>
-          <input *ngIf="list.editing" #nameInput [value]="list.name" (blur)="saveListName(list, nameInput.value)" (keyup.enter)="saveListName(list, nameInput.value)">
+          <input *ngIf="list.editing" #nameInput class="list-name-input" [value]="list.name" (blur)="saveListName(list, nameInput.value)" (keyup.enter)="nameInput.blur()">
           <h2 *ngIf="!list.editing" (click)="list.editing = true">{{ list.name }}</h2>
-          <span>{{ list.cards?.length || 0 }}</span>
-          <details>
-            <summary>...</summary>
-            <button type="button" (click)="list.editing = true">Rename</button>
-            <button type="button" (click)="archiveList(list)">Archive</button>
-            <button type="button" (click)="deleteList(list)">Delete</button>
-          </details>
+          <span class="card-count">{{ list.cards?.length || 0 }}</span>
+          <div class="list-menu-wrap">
+            <button class="list-menu-btn" type="button" (click)="list._menuOpen = !list._menuOpen">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+            </button>
+            <div class="list-menu" *ngIf="list._menuOpen">
+              <button type="button" (click)="list.editing = true; list._menuOpen = false">Rename</button>
+              <button type="button" (click)="archiveList(list); list._menuOpen = false">Archive</button>
+              <button type="button" class="menu-danger" (click)="deleteList(list); list._menuOpen = false">Delete</button>
+            </div>
+          </div>
         </header>
 
         <div class="cards"
@@ -29,30 +41,54 @@
              [cdkDropListData]="list.cards || []"
              [cdkDropListConnectedTo]="getDropListIds()"
              (cdkDropListDropped)="onCardDrop($event, list)">
-          <button class="card" *ngFor="let card of list.cards" cdkDrag [cdkDragData]="card" type="button" (click)="openCard(card)" [style.background]="card.coverColor || '#fff'" [class.overdue]="isOverdue(card)">
-            <strong>{{ card.title }}</strong>
-            <span class="priority" [class]="card.priority">{{ card.priority }}</span>
-            <time *ngIf="card.dueDate">{{ card.dueDate | date:'mediumDate' }}</time>
-            <div class="meta">
+          <button class="card" *ngFor="let card of list.cards" cdkDrag [cdkDragData]="card" type="button" (click)="openCard(card)" [class.overdue]="isOverdue(card)">
+            <div class="card-cover" *ngIf="card.coverColor && card.coverColor !== '#ffffff' && card.coverColor !== '#fff'" [style.background]="card.coverColor"></div>
+            <div class="card-labels" *ngIf="card.labels?.length">
+              <span *ngFor="let label of card.labels" [style.background]="label.color" class="card-label">{{ label.name }}</span>
+            </div>
+            <strong class="card-title">{{ card.title }}</strong>
+            <div class="card-meta">
+              <span class="priority-dot" [class]="card.priority" [attr.title]="card.priority"></span>
+              <time *ngIf="card.dueDate" [class.overdue-date]="isOverdue(card)">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                {{ card.dueDate | date:'MMM d' }}
+              </time>
+              <span *ngIf="card.commentCount" class="meta-badge">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                {{ card.commentCount }}
+              </span>
+              <span *ngIf="card.checklistProgress" class="meta-badge">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                {{ card.checklistProgress.completed }}/{{ card.checklistProgress.total }}
+              </span>
               <span *ngIf="card.assigneeId" class="mini-avatar">{{ card.assigneeId }}</span>
-              <span *ngIf="card.commentCount">C {{ card.commentCount }}</span>
-              <span *ngIf="card.checklistProgress">{{ card.checklistProgress.completed }}/{{ card.checklistProgress.total }}</span>
             </div>
           </button>
         </div>
 
         <form [formGroup]="ensureCardForm(list.listId)" (ngSubmit)="createCard(list)" class="add-card">
-          <input formControlName="title" placeholder="Add a card">
-          <button type="submit">Add</button>
+          <input formControlName="title" placeholder="Add a card…">
+          <button type="submit" class="add-card-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
         </form>
       </article>
 
-      <article class="add-list" cdkDragDisabled>
-        <button *ngIf="!addListOpen" type="button" (click)="addListOpen = true">Add List</button>
-        <form *ngIf="addListOpen" [formGroup]="listForm" (ngSubmit)="createList()">
-          <input formControlName="name" placeholder="List name">
-          <input type="color" formControlName="color">
-          <div><button type="submit">Add</button><button type="button" (click)="addListOpen = false">Cancel</button></div>
+      <article class="add-list" *ngIf="!addListOpen">
+        <button type="button" class="add-list-btn" (click)="addListOpen = true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add another list
+        </button>
+      </article>
+      <article class="add-list add-list-form" *ngIf="addListOpen">
+        <form [formGroup]="listForm" (ngSubmit)="createList()">
+          <input formControlName="name" placeholder="Enter list name…" autofocus>
+          <div class="add-list-actions">
+            <button type="submit" class="primary-sm">Add list</button>
+            <button type="button" class="close-btn" (click)="addListOpen = false">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
         </form>
       </article>
     </div>

@@ -1,13 +1,17 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Workspace, WorkspaceMember, WorkspaceRole, WorkspaceVisibility } from '../models/workspace.model';
 
 @Injectable({ providedIn: 'root' })
 export class WorkspaceService {
   private base = environment.apiBase;
+  private refreshSubject = new Subject<void>();
+  refresh$ = this.refreshSubject.asObservable();
   constructor(private http: HttpClient) {}
+
+  triggerRefresh(): void { this.refreshSubject.next(); }
 
   createWorkspace(body: { name: string; description?: string; visibility: WorkspaceVisibility }): Observable<Workspace> {
     return this.http.post<Workspace>(`${this.base}/workspaces`, body);

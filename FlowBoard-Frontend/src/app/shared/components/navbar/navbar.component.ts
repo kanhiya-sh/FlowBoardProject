@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, interval, of, startWith, switchMap, takeUntil } from 'rxjs';
@@ -23,7 +23,21 @@ export class NavbarComponent implements OnInit, OnDestroy {
   showUserMenu = false;
   private destroy$ = new Subject<void>();
 
-  constructor(private auth: AuthService, private notificationsApi: NotificationService, private router: Router) {}
+  constructor(
+    private auth: AuthService,
+    private notificationsApi: NotificationService,
+    private router: Router,
+    private elementRef: ElementRef
+  ) {}
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.elementRef.nativeElement.contains(event.target)) {
+      this.showNotifications = false;
+      this.showUserMenu = false;
+      this.results = [];
+    }
+  }
 
   ngOnInit(): void {
     this.auth.currentUser$.pipe(takeUntil(this.destroy$)).subscribe(user => (this.currentUser = user));
@@ -44,7 +58,13 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   openNotifications(): void {
     this.showNotifications = !this.showNotifications;
+    this.showUserMenu = false;
     if (this.showNotifications) this.loadNotifications();
+  }
+
+  toggleUserMenu(): void {
+    this.showUserMenu = !this.showUserMenu;
+    this.showNotifications = false;
   }
 
   loadNotifications(): void {
@@ -74,6 +94,18 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   logout(): void {
     this.auth.logout();
+  }
+
+  getNotificationIcon(type: string): string {
+    switch (type) {
+      case 'ASSIGNMENT': return '👤';
+      case 'MENTION': return '@';
+      case 'DUE_DATE': return '📅';
+      case 'COMMENT': return '💬';
+      case 'MOVE': return '↔';
+      case 'ATTACHMENT': return '📎';
+      default: return '🔔';
+    }
   }
 
   ngOnDestroy(): void {

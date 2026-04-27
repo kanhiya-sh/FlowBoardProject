@@ -52,6 +52,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.modalOpen = false;
         this.form.reset({ visibility: 'PRIVATE' });
         this.toast.success('Workspace created.');
+        this.workspacesApi.triggerRefresh();
       },
       error: () => this.toast.error('Could not create workspace.')
     });
